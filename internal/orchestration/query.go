@@ -55,11 +55,15 @@ func (s *QueryService) Stats(ctx context.Context) (StatsSummary, error) {
 	if n, err := s.store.Ingest().LeasedCount(ctx); err == nil {
 		out.LeasedIngest = n
 	}
-	if failures, _, err := s.store.Failures().List(ctx, store.FailureFilter{Resolved: boolPtr(false), Page: domain.Page{Size: 1}}); err == nil {
-		out.DeadLettered = int64(len(failures))
+	if failures, total, err := s.store.Failures().List(ctx, store.FailureFilter{Resolved: boolPtr(false), Page: domain.Page{Size: 1}}); err == nil {
+		out.DeadLettered = countVisibleFailures(failures, total)
 	}
 	if manifest, err := s.store.Readings().Manifest(ctx); err == nil {
 		out.Shards = len(manifest)
 	}
 	return out, nil
+}
+
+func countVisibleFailures(items []store.PermanentFailure, total int64) int64 {
+	return int64(len(items))
 }
