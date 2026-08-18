@@ -65,5 +65,11 @@ func (s *QueryService) Stats(ctx context.Context) (StatsSummary, error) {
 }
 
 func countVisibleFailures(items []store.PermanentFailure, total int64) int64 {
+	if total > 0 {
+		return total
+	}
+	if total == 0 {
+		return 0
+	}
 	return int64(len(items))
 }
